@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Central de conteúdo</title>
+<meta name="claude:search" content="Painel pessoal para planejar e produzir posts de psicologia nas redes sociais. Tem pauta do dia com ideias de post, gerador de roteiro de reels, carrossel e legenda, calendário de conteúdo, banco de ideias e linha editorial. Visual rosa e creme com toldo listrado, parecido com um planner de criadora de conteúdo.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* Layout: menu lateral fino + coluna principal sob um toldo listrado. Mundo visual único (rosa e creme), sem tema escuro. */
+:root{
+  color-scheme: light;
+  --cream:#fbf3ea; --paper:#fffaf5; --rose:#d9708f; --rose-soft:#f6cfd8; --wine:#6e2a41; --ink:#3a2430; --muted:#8a6f78; --gold:#e8c46a; --gold-soft:#f8e8b8; --lilac:#e0d5f2; --sage:#d3e6d1; --line:#ecd9d3;
+  --serif:"Instrument Serif", Georgia, "Times New Roman", serif; --sans:"DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--cream);color:var(--ink);font:400 15px/1.5 var(--sans)}
+h1,h2,h3{text-wrap:balance;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--wine);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:92px minmax(0,1fr);min-height:100vh}
+.nav{position:sticky;top:0;height:100vh;padding:24px 10px;display:flex;flex-direction:column;gap:6px;align-items:center;border-right:1px solid var(--line);background:var(--paper)}
+.nav .logo{font:italic 22px var(--serif);color:var(--rose);margin-bottom:14px;text-align:center;line-height:1}
+.nav button{width:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:0;border-radius:14px;background:none;cursor:pointer;color:var(--muted);font-size:11px;font-weight:500}
+.nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav button:hover{background:var(--rose-soft);color:var(--wine)}
+.nav button[aria-current="page"]{background:var(--rose);color:#fff}
+.stage{min-width:0;position:relative}
+.awning{position:relative;height:64px;background:repeating-linear-gradient(90deg,var(--rose-soft) 0 28px,var(--cream) 28px 56px)}
+.awning::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:radial-gradient(circle at 14px 0,var(--rose-soft) 13.5px,transparent 14px) 0 0/56px 14px repeat-x,radial-gradient(circle at 42px 0,var(--cream) 13.5px,transparent 14px) 0 0/56px 14px repeat-x}
+main{padding:0 clamp(16px,4vw,44px) 60px;max-width:1120px}
+.head{position:relative;margin:-30px 0 26px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:14px 20px}
+.tag{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 26px 14px;transform:rotate(-1.5deg);box-shadow:0 8px 20px -10px rgba(110,42,65,.35)}
+.tag h1{font:400 clamp(30px,5vw,46px)/1.05 var(--serif);color:var(--wine)}
+.tag h1 em{color:var(--rose)}
+.sub{color:var(--muted);max-width:44ch;margin:0 0 6px}
+.name-input{font:italic 1em var(--serif);color:var(--rose);border:0;border-bottom:1.5px dashed var(--rose-soft);background:transparent;width:7ch;min-width:3ch;padding:0}
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:20px;box-shadow:0 10px 24px -18px rgba(110,42,65,.45)}
+.card h2{font:400 24px/1.15 var(--serif);color:var(--wine);margin-bottom:8px}
+.card h3{font:700 13px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.card p{margin:0 0 10px}
+.eyebrow{font-size:12px;color:var(--muted);margin-bottom:8px}
+.btn{border:1px solid var(--rose);background:var(--rose);color:#fff;border-radius:999px;padding:8px 16px;cursor:pointer;font-weight:500;font-size:14px}
+.btn:hover{background:var(--wine);border-color:var(--wine)}
+.btn.ghost{background:transparent;color:var(--wine);border-color:var(--rose-soft)}
+.btn.ghost:hover{background:var(--rose-soft)}
+.btn.sm{padding:4px 12px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:wait}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:500;background:var(--rose-soft);color:var(--wine)}
+.s-ideia{background:var(--rose-soft)} .s-roteirizado{background:var(--gold-soft)} .s-gravado{background:var(--lilac)} .s-postado{background:var(--sage)}
+.big{border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;gap:2px;color:var(--wine)}
+.big b{font:400 64px/1 var(--serif)}
+.big span{font-size:13px;font-weight:500}
+.big.gold{background:var(--gold)} .big.lilac{background:var(--lilac)} .big.rose{background:var(--rose-soft)}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wd{border:1px solid var(--line);border-radius:12px;padding:6px 4px;text-align:center;font-size:12px;background:var(--cream);min-height:64px}
+.wd.today{border-color:var(--rose);background:var(--rose-soft)}
+.wd b{display:block;font:400 20px var(--serif)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--rose);margin:1px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.list li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:var(--cream)}
+.idea h2{font-size:23px}
+.hook{font-style:italic;color:var(--muted);margin-bottom:12px}
+label{display:block;font-size:13px;font-weight:500;margin-bottom:4px}
+input[type=text],input[type=date],input[type=number],select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 12px}
+textarea{min-height:130px;resize:vertical}
+.field{margin-bottom:12px}
+.out section{border-top:1px dashed var(--line);padding-top:12px;margin-top:12px}
+.out section:first-child{border:0;margin:0;padding:0}
+.seg{display:grid;grid-template-columns:70px 1fr;gap:8px;margin-bottom:6px}
+.seg b{color:var(--rose);font-size:13px}
+.slide{border:1px solid var(--line);border-radius:12px;background:var(--cream);padding:8px 12px;margin-bottom:6px}
+.slide b{display:block;font:400 18px var(--serif);color:var(--wine)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal .dh{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px}
+.cell{min-height:92px;border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cell.off{background:transparent;border-style:dashed;opacity:.6}
+.cell.today{border-color:var(--rose);box-shadow:inset 0 0 0 1px var(--rose)}
+.cell.over{background:var(--rose-soft)}
+.cell small{font-size:11px;color:var(--muted)}
+.chip{border:0;border-radius:8px;padding:3px 6px;font-size:11px;line-height:1.25;text-align:left;cursor:grab;overflow:hidden;text-overflow:ellipsis;display:block;width:100%}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:6px}
+.chip-wrap .chip{width:auto;max-width:260px;font-size:13px;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--wine);color:#fff;padding:8px 18px;border-radius:999px;font-size:14px;z-index:9}
+.note{font-size:13px;color:var(--muted);background:var(--gold-soft);border-radius:12px;padding:8px 12px;margin-bottom:12px}
+.rules li{padding:6px 0;border-bottom:1px dashed var(--line)}
+.x{background:none;border:0;cursor:pointer;color:var(--muted);font-size:16px;padding:0 2px}
+@media (max-width:720px){
+  .app{grid-template-columns:1fr;padding-bottom:70px}
+  .nav{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;justify-content:space-around;padding:6px;border-right:0;border-top:1px solid var(--line);z-index:5}
+  .nav .logo{display:none}
+  .nav button{padding:6px 2px;font-size:10px}
+  .cell{min-height:64px}
+  .chip{font-size:10px;padding:2px 4px}
+}
+</style>
+
+<div class="app">
+  <nav class="nav" id="nav" aria-label="Seções"></nav>
+  <div class="stage">
+    <div class="awning" aria-hidden="true"></div>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var KEY="central-conteudo.v1";
+var FORMATS=["reels","carrossel","story"];
+var STATUS=["ideia","roteirizado","gravado","postado"];
+var DOW=["dom","seg","ter","qua","qui","sex","sáb"];
+var MESES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+var ICONS={
+  home:"M3 11l9-8 9 8M5 10v10h14V10",
+  pauta:"M12 3l2.5 6.5L21 12l-6.5 2.5L12 21l-2.5-6.5L3 12l6.5-2.5z",
+  novo:"M12 5v14M5 12h14",
+  calendario:"M4 6h16v14H4zM4 10h16M8 3v4M16 3v4",
+  banco:"M6 3h12v18l-6-4-6 4z",
+  linha:"M12 21s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 6-8 11-8 11z"
+};
+var VIEWS=[["home","início"],["pauta","pauta"],["novo","novo post"],["calendario","calendário"],["banco","ideias"],["linha","linha"]];
+
+var POOL=[
+  {titulo:"3 coisas que a graduação em Psicologia desfez na minha cabeça",formato:"carrossel",gancho:"Eu achava que psicólogo lia mente. Spoiler: não lê.",pilar:"Dia a dia da graduação"},
+  {titulo:"Freud x Skinner em 30 segundos",formato:"reels",gancho:"Dois jeitos opostos de explicar o mesmo comportamento.",pilar:"Autores em 1 minuto"},
+  {titulo:"Viés de confirmação: por que a gente só enxerga o que já acredita",formato:"carrossel",gancho:"Seu cérebro escolhe o que vê antes de você perceber.",pilar:"Mitos e verdades"},
+  {titulo:"Um dia de estudo na minha graduação (sem filtro)",formato:"reels",gancho:"Do café às provas: a rotina real de quem estuda Psicologia.",pilar:"Dia a dia da graduação"},
+  {titulo:"Mito: usamos só 10% do cérebro",formato:"story",gancho:"Verdade ou mito? Vota aqui.",pilar:"Mitos e verdades"},
+  {titulo:"O que é autocuidado de verdade (e o que é só marketing)",formato:"carrossel",gancho:"Nem todo spa é autocuidado, nem todo descanso é preguiça.",pilar:"Saúde mental no cotidiano"},
+  {titulo:"Como eu resumo um autor novo antes da prova",formato:"reels",gancho:"Meu método de 4 passos pra não esquecer o autor no dia da prova.",pilar:"Dia a dia da graduação"},
+  {titulo:"Efeito Dunning-Kruger explicado com exemplo do dia a dia",formato:"carrossel",gancho:"Por que quem sabe pouco costuma ter tanta certeza?",pilar:"Mitos e verdades"}
+];
+var DEFAULT={
+  name:"você",goal:3,
+  pillars:["Mitos e verdades","Dia a dia da graduação","Autores em 1 minuto","Saúde mental no cotidiano"],
+  tone:"Acessível, acolhedor e curioso. Sem jargão, com exemplos do cotidiano. Sempre deixo claro que sou estudante.",
+  disclaimer:"Sou estudante de Psicologia. Conteúdo informativo, não substitui acompanhamento com profissional.",
+  pauta:[],ideas:[]
+};
+
+var S=load();
+var view=(location.hash||"").slice(1);
+if(!ICONS[view])view="home";
+var calRef=new Date(); calRef.setDate(1);
+var out=null, draft={text:"",fmt:"reels",pilar:"",busy:false}, query="", filterStatus="";
+var sample=null, sampleReady=false;
+
+function load(){
+  var s=null;
+  try{s=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){}
+  if(!s){
+    s=JSON.parse(JSON.stringify(DEFAULT));
+    s.pauta=POOL.slice(0,4).map(withId);
+    s.ideas=[
+      {id:uid(),titulo:"Mito: terapia é só pra quem está em crise",formato:"carrossel",pilar:"Mitos e verdades",status:"roteirizado",data:"",exemplo:true},
+      {id:uid(),titulo:"Rotina de estudos da semana de prova",formato:"reels",pilar:"Dia a dia da graduação",status:"ideia",data:"",exemplo:true}
+    ];
+  }
+  return s;
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function uid(){return Math.random().toString(36).slice(2,9)}
+function withId(o){var c=Object.assign({},o);c.id=uid();return c}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function todayIso(){return iso(new Date())}
+
+function el(tag,props){
+  var e=document.createElement(tag),v;
+  props=props||{};
+  Object.keys(props).forEach(function(k){
+    var p=props[k];
+    if(k==="class")e.className=p;
+    else if(k==="text")e.textContent=p;
+    else if(k==="value")v=p;
+    else if(k.indexOf("on")===0)e.addEventListener(k.slice(2),p);
+    else if(p===true)e.setAttribute(k,"");
+    else if(p!==false&&p!=null)e.setAttribute(k,p);
+  });
+  for(var i=2;i<arguments.length;i++){
+    [].concat(arguments[i]).forEach(function(c){
+      if(c==null||c===false)return;
+      e.append(c.nodeType?c:document.createTextNode(c));
+    });
+  }
+  if(v!==undefined)e.value=v;
+  return e;
+}
+function toast(msg){
+  var t=el("div",{class:"toast",role:"status",text:msg});
+  document.body.append(t);
+  setTimeout(function(){t.remove()},2200);
+}
+function copy(text){
+  var done=function(){toast("copiado")};
+  try{navigator.clipboard.writeText(text).then(done,function(){toast("não consegui copiar, selecione o texto")})}
+  catch(e){toast("não consegui copiar, selecione o texto")}
+}
+function field(label,id,input){input.id=id;return el("div",{class:"field"},el("label",{for:id,text:label}),input)}
+function select(id,opts,val,onchange){
+  var s=el("select",{id:id,onchange:onchange});
+  opts.forEach(function(o){s.append(el("option",{value:o,text:o}))});
+  s.value=val;return s;
+}
+function pillar(i){return i.pilar?el("span",{class:"pill",text:i.pilar}):null}
+function head(parts,sub){
+  return el("div",{class:"head"},
+    el("div",{class:"tag"},el("h1",{},parts)),
+    sub?el("p",{class:"sub",text:sub}):null);
+}
+function counts(){
+  var c={ideia:0,roteirizado:0,gravado:0,postado:0};
+  S.ideas.forEach(function(i){c[i.status]++});return c;
+}
+
+/* ---------- navegação ---------- */
+function buildNav(){
+  var nav=$("#nav");nav.textContent="";
+  nav.append(el("div",{class:"logo",text:"central"}));
+  VIEWS.forEach(function(v){
+    var svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+    svg.setAttribute("viewBox","0 0 24 24");svg.setAttribute("aria-hidden","true");
+    var p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",ICONS[v[0]]);svg.append(p);
+    var b=el("button",{type:"button",onclick:function(){go(v[0])}},svg,el("span",{text:v[1]}));
+    if(v[0]===view)b.setAttribute("aria-current","page");
+    nav.append(b);
+  });
+}
+function $(s){return document.querySelector(s)}
+function go(v){view=v;try{location.hash=v}catch(e){}buildNav();render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(ICONS[h]&&h!==view){view=h;buildNav();render()}});
+
+function render(){
+  var m=$("#main");m.textContent="";
+  ({home:rHome,pauta:rPauta,novo:rNovo,calendario:rCal,banco:rBanco,linha:rLinha})[view](m);
+}
+
+/* ---------- home ---------- */
+function rHome(m){
+  var h=new Date().getHours();
+  var per=h<5?"boa madrugada":h<12?"bom dia":h<18?"boa tarde":"boa noite";
+  var ni=el("input",{type:"text",class:"name-input","aria-label":"Seu nome",value:S.name,maxlength:"18",
+    oninput:function(){S.name=ni.value||"você";save();ni.style.width=Math.max(3,ni.value.length+1)+"ch"}});
+  ni.style.width=Math.max(3,S.name.length+1)+"ch";
+  m.append(el("div",{class:"head"},el("div",{class:"tag"},el("h1",{},per+", ",ni))));
+  var c=counts(), t=todayIso();
+  var ws=weekStart(new Date()), we=new Date(ws);we.setDate(we.getDate()+6);
+  var feitos=S.ideas.filter(function(i){return i.status==="postado"&&i.data>=iso(ws)&&i.data<=iso(we)}).length;
+  m.append(el("div",{class:"grid g2"},
+    el("div",{class:"card"},
+      el("h2",{text:"resumo do dia"}),
+      el("p",{text:c.roteirizado+" para gravar, "+c.gravado+" prontos para publicar e "+c.ideia+" ideias novas esperando roteiro."}),
+      el("div",{class:"row"},
+        el("button",{class:"btn",type:"button",onclick:function(){go("novo")}},"escrever um post"),
+        el("button",{class:"btn ghost",type:"button",onclick:function(){go("pauta")}},"ver a pauta"))),
+    el("div",{class:"grid g3",style:"gap:12px"},
+      el("div",{class:"big gold"},el("b",{text:String(c.roteirizado)}),el("span",{text:"a gravar"})),
+      el("div",{class:"big lilac"},el("b",{text:String(c.gravado)}),el("span",{text:"a publicar"})),
+      el("div",{class:"big rose"},el("b",{text:feitos+"/"+S.goal}),el("span",{text:"posts na semana"}),
+        el("div",{class:"row",style:"margin-top:6px"},
+          el("button",{class:"btn ghost sm",type:"button","aria-label":"Diminuir meta",onclick:function(){S.goal=Math.max(1,S.goal-1);save();render()}},"−"),
+          el("small",{text:"meta"}),
+          el("button",{class:"btn ghost sm",type:"button","aria-label":"Aumentar meta",onclick:function(){S.goal=Math.min(14,S.goal+1);save();render()}},"+"))))));
+  var wk=el("div",{class:"week"});
+  for(var i=0;i<7;i++){
+    var d=new Date(ws);d.setDate(d.getDate()+i);var di=iso(d);
+    var its=S.ideas.filter(function(x){return x.data===di});
+    var dots=el("div");its.forEach(function(x){dots.append(el("span",{class:"dot",title:x.titulo}))});
+    wk.append(el("div",{class:"wd"+(di===t?" today":"")},el("small",{text:DOW[d.getDay()]}),el("b",{text:String(d.getDate())}),dots));
+  }
+  var prox=S.ideas.filter(function(i){return i.data&&i.data>=t&&i.status!=="postado"}).sort(function(a,b){return a.data<b.data?-1:1}).slice(0,5);
+  var ul=el("ul",{class:"list"});
+  prox.forEach(function(i){ul.append(el("li",{},el("span",{text:fmtDate(i.data)+" · "+i.titulo}),el("span",{class:"pill s-"+i.status,text:i.status})))});
+  if(!prox.length)ul.append(el("li",{},el("span",{text:"Nada agendado. Arraste uma ideia no calendário."})));
+  m.append(el("div",{class:"grid g2",style:"margin-top:16px"},
+    el("div",{class:"card"},el("h3",{text:"esta semana"}),wk),
+    el("div",{class:"card"},el("h3",{text:"próximos posts"}),ul)));
+}
+function weekStart(d){var x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-x.getDay());return x}
+function fmtDate(s){var p=s.split("-");return p[2]+"/"+p[1]}
+
+/* ---------- pauta ---------- */
+function rPauta(m){
+  m.append(head(["pauta ",el("em",{text:"de hoje"})],"Ideias de post para você escolher. Dispense o que não combina com a sua linha."));
+  var bar=el("div",{class:"row",style:"margin-bottom:16px"});
+  var gb=el("button",{class:"btn",type:"button",onclick:function(){gerarIdeias(gb)}},"gerar novas ideias");
+  bar.append(gb,modeBadge());
+  m.append(bar);
+  var g=el("div",{class:"grid g2"});
+  S.pauta.forEach(function(p){
+    g.append(el("article",{class:"card idea"},
+      el("div",{class:"row",style:"margin-bottom:8px"},el("span",{class:"pill",text:p.formato}),pillar(p)),
+      el("h2",{text:p.titulo}),
+      el("p",{class:"hook",text:"“"+p.gancho+"”"}),
+      el("div",{class:"row"},
+        el("button",{class:"btn",type:"button",onclick:function(){usarIdeia(p)}},"usar esta ideia"),
+        el("button",{class:"btn ghost",type:"button",onclick:function(){S.pauta=S.pauta.filter(function(x){return x.id!==p.id});save();render()}},"dispensar"))));
+  });
+  if(!S.pauta.length)g.append(el("div",{class:"card"},el("p",{text:"A pauta está vazia. Gere novas ideias."})));
+  m.append(g);
+}
+function modeBadge(){
+  return el("span",{class:"pill",style:"background:var(--gold-soft)",text:sample?"IA conectada":"modo exemplo (sem IA)"});
+}
+function usarIdeia(p){
+  draft.text=p.titulo+". Gancho: "+p.gancho;draft.fmt=p.formato;draft.pilar=p.pilar||"";out=null;
+  S.pauta=S.pauta.filter(function(x){return x.id!==p.id});save();go("novo");
+}
+function gerarIdeias(btn){
+  btn.disabled=true;btn.textContent="gerando…";
+  var done=function(list){
+    S.pauta=list.map(withId).concat(S.pauta).slice(0,8);save();render();
+  };
+  var fallback=function(){
+    var have={};S.pauta.concat(S.ideas).forEach(function(x){have[x.titulo]=1});
+    var fresh=POOL.filter(function(p){return !have[p.titulo]});
+    if(fresh.length<4)fresh=POOL;
+    done(fresh.sort(function(){return Math.random()-.5}).slice(0,4));
+  };
+  if(!sample)return fallback();
+  var prompt=ideasPrompt();
+  sample.json(prompt).then(function(v){
+    var arr=Array.isArray(v)?v:(v&&v.ideias)||[];
+    arr=arr.filter(function(x){return x&&x.titulo}).slice(0,5).map(function(x){
+      return {titulo:String(x.titulo),formato:FORMATS.indexOf(x.formato)>=0?x.formato:"reels",gancho:String(x.gancho||""),pilar:String(x.pilar||"")};
+    });
+    arr.length?done(arr):fallback();
+  }).catch(function(){toast("a IA não respondeu, usei ideias de exemplo");fallback()});
+}
+function ideasPrompt(){
+  return "Você ajuda uma ESTUDANTE de Psicologia (graduação) a criar conteúdo para Instagram e TikTok, em português do Brasil.\n"+
+  "Pilares de conteúdo: "+S.pillars.join("; ")+".\nTom de voz: "+S.tone+"\n"+
+  "Já existem estas ideias (não repita): "+S.ideas.concat(S.pauta).map(function(i){return i.titulo}).join(" | ")+"\n"+
+  "Regras: ela é estudante, nunca psicóloga; não diagnosticar nem indicar tratamento; evitar promessas terapêuticas; ideias baseadas em conteúdo de graduação, mitos populares e rotina de estudo.\n"+
+  "Responda SOMENTE um array JSON com 4 objetos {\"titulo\":string,\"formato\":\"reels\"|\"carrossel\"|\"story\",\"gancho\":string (1 frase de abertura),\"pilar\":string (um dos pilares)}.";
+}
+
+/* ---------- novo post ---------- */
+function rNovo(m){
+  m.append(head(["novo ",el("em",{text:"post"})],"Mande uma ideia, um link ou o trecho de uma notícia. Eu escrevo o roteiro, monto o carrossel e faço a legenda."));
+  var ta=el("textarea",{id:"nv-text",placeholder:"Ex.: viés de confirmação explicado com um exemplo de rede social",value:draft.text,oninput:function(){draft.text=ta.value}});
+  var fs=select("nv-fmt",FORMATS,draft.fmt,function(){draft.fmt=fs.value});
+  var pl=select("nv-pilar",[""].concat(S.pillars),draft.pilar,function(){draft.pilar=pl.value});
+  pl.options[0].textContent="sem pilar";
+  var gb=el("button",{class:"btn",type:"button",id:"nv-go",onclick:function(){gerarPost(gb)}},draft.busy?"escrevendo…":"gerar post");
+  gb.disabled=draft.busy;
+  var left=el("div",{class:"card"},
+    el("div",{class:"field"},el("label",{for:"nv-text",text:"sua ideia, link ou notícia"}),ta),
+    el("div",{class:"grid g2",style:"gap:12px"},fieldKeep("formato",fs),fieldKeep("pilar",pl)),
+    el("div",{class:"row"},gb,modeBadge()));
+  var right=el("div",{class:"card out",id:"nv-out"});
+  renderOut(right);
+  m.append(el("div",{class:"grid g2",style:"align-items:start"},left,right));
+}
+function fieldKeep(label,input){return el("div",{class:"field"},el("label",{for:input.id,text:label}),input)}
+function renderOut(box){
+  box.textContent="";
+  if(!out){box.append(el("p",{class:"hook",text:"O roteiro, o carrossel e a legenda aparecem aqui."}));return}
+  var o=out;
+  if(!sample||o.exemplo)box.append(el("p",{class:"note",text:"Modelo base: troque os trechos pelo que você realmente estudou. Com a IA conectada o texto sai sob medida."}));
+  var sec=function(title,copyText,body){
+    return el("section",{},el("div",{class:"row",style:"justify-content:space-between;margin-bottom:6px"},el("h3",{style:"margin:0",text:title}),
+      el("button",{class:"btn ghost sm",type:"button",onclick:function(){copy(copyText)}},"copiar")),body);
+  };
+  box.append(sec("gancho",o.gancho,el("p",{class:"hook",style:"margin:0",text:"“"+o.gancho+"”"})));
+  box.append(sec("roteiro de reels",o.roteiro.map(function(r){return r.tempo+" "+r.texto}).join("\n"),
+    el("div",{},o.roteiro.map(function(r){return el("div",{class:"seg"},el("b",{text:r.tempo}),el("span",{text:r.texto}))}))));
+  box.append(sec("carrossel",o.slides.map(function(s,i){return (i+1)+". "+s.titulo+"\n"+s.texto}).join("\n\n"),
+    el("div",{},o.slides.map(function(s,i){return el("div",{class:"slide"},el("b",{text:(i+1)+". "+s.titulo}),el("span",{text:s.texto}))}))));
+  var cap=o.legenda+"\n\n"+o.hashtags.join(" ");
+  box.append(sec("legenda",cap,el("p",{style:"white-space:pre-wrap;margin:0",text:cap})));
+  box.append(el("section",{},el("h3",{text:"capa e horário"}),el("p",{style:"margin:0",text:"Capa: "+o.capa+" · Melhor horário: "+o.horario})));
+  box.append(el("section",{},el("div",{class:"row"},
+    el("button",{class:"btn",type:"button",onclick:saveOut},"salvar no banco de ideias"))));
+}
+function saveOut(){
+  var t=(draft.text||"").trim().slice(0,90)||"Post sem título";
+  S.ideas.unshift({id:uid(),titulo:t,formato:draft.fmt,pilar:draft.pilar,status:"roteirizado",data:"",saida:out});
+  save();toast("salvo no banco de ideias");
+}
+function gerarPost(btn){
+  var t=(draft.text||"").trim();
+  if(!t){toast("escreva uma ideia primeiro");return}
+  draft.busy=true;btn.disabled=true;btn.textContent="escrevendo…";
+  var finish=function(o){draft.busy=false;out=o;if(view==="novo")render()};
+  var local=function(){finish(localPost(t,draft.fmt,draft.pilar))};
+  if(!sample)return local();
+  sample.json(postPrompt(t)).then(function(v){
+    try{finish(normalize(v))}catch(e){local()}
+  }).catch(function(){toast("a IA não respondeu, usei o modelo base");local()});
+}
+function postPrompt(t){
+  return "Você é editora de conteúdo de uma ESTUDANTE de Psicologia (graduação) que posta no Instagram e no TikTok, em português do Brasil.\n"+
+  "Tom de voz: "+S.tone+"\nFormato principal: "+draft.fmt+(draft.pilar?"\nPilar: "+draft.pilar:"")+"\n"+
+  "Material enviado (ideia, link ou notícia; se for link, trabalhe só com o que está escrito aqui): "+t+"\n"+
+  "Regras obrigatórias: ela é ESTUDANTE, nunca se apresenta como psicóloga; não diagnosticar, não indicar tratamento, não prometer resultado terapêutico; citar autor ou teoria quando usar; em temas sensíveis (suicídio, automutilação, transtornos) usar linguagem cuidadosa e indicar o CVV 188; não inventar estudos nem números.\n"+
+  "Responda SOMENTE um objeto JSON: {\"gancho\":string,\"roteiro\":[{\"tempo\":\"0-3s\",\"texto\":string}] (5 a 6 trechos, total até 50s),\"slides\":[{\"titulo\":string,\"texto\":string}] (7 slides, o primeiro é a capa e o último é o CTA),\"legenda\":string (sem hashtags),\"hashtags\":[string] (6 a 8, com #),\"capa\":string (sugestão visual curta),\"horario\":string}.";
+}
+function normalize(v){
+  if(!v||!Array.isArray(v.roteiro)||!Array.isArray(v.slides))throw new Error("x");
+  var leg=String(v.legenda||"");
+  if(leg.indexOf("estudante")<0)leg+="\n\n"+S.disclaimer;
+  return {gancho:String(v.gancho||""),
+    roteiro:v.roteiro.map(function(r){return {tempo:String(r.tempo||""),texto:String(r.texto||"")}}),
+    slides:v.slides.map(function(s){return {titulo:String(s.titulo||""),texto:String(s.texto||"")}}),
+    legenda:leg,hashtags:(v.hashtags||[]).map(String).slice(0,10),capa:String(v.capa||""),horario:String(v.horario||"")};
+}
+function localPost(t,fmt,pilar){
+  var tema=t.length>110?t.slice(0,107)+"…":t;
+  var g="Antes de continuar rolando: o que a psicologia realmente diz sobre isso?";
+  return {exemplo:true,gancho:g,
+    roteiro:[
+      {tempo:"0–3s",texto:g},
+      {tempo:"3–10s",texto:"Contexto: por que esse tema aparece tanto nas redes e o que a maioria entende errado. Tema: "+tema},
+      {tempo:"10–35s",texto:"Explique em 3 pontos simples, com um exemplo do dia a dia e o nome do autor ou da teoria que você viu na faculdade."},
+      {tempo:"35–45s",texto:"Fechamento: o que fica de aprendizado. Lembre que você é estudante e que o conteúdo não substitui acompanhamento profissional."},
+      {tempo:"45–50s",texto:"CTA: “Salva pra reler e me conta nos comentários qual tema você quer ver.”"}],
+    slides:[
+      {titulo:"Capa",texto:tema},
+      {titulo:"O que muita gente pensa",texto:"Apresente a ideia popular sobre o tema."},
+      {titulo:"O que a psicologia diz",texto:"Explique com a teoria ou o autor que você estudou."},
+      {titulo:"Exemplo do dia a dia",texto:"Uma situação simples que o público reconhece."},
+      {titulo:"Por que isso importa",texto:"Conecte com a vida de quem está lendo."},
+      {titulo:"Resumo",texto:"Três frases curtas para salvar."},
+      {titulo:"Quer mais?",texto:"Siga, salve e diga qual tema vem a seguir."}],
+    legenda:tema+"\n\nUm resumo do que eu estou aprendendo na graduação sobre esse assunto. Se quiser ver mais, me conta aqui embaixo.\n\n"+S.disclaimer,
+    hashtags:["#psicologia","#estudantedepsicologia","#saudemental","#psicologiaedu","#graduacao","#aprendendopsicologia"],
+    capa:"Fundo rosa claro, título grande em serifa e uma frase curta de gancho.",
+    horario:"entre 18h e 21h"};
+}
+
+/* ---------- calendário ---------- */
+function rCal(m){
+  m.append(head(["calendário ",el("em",{text:"de conteúdo"})],"Arraste as ideias para os dias. Clique em uma ideia para avançar o status."));
+  var y=calRef.getFullYear(),mo=calRef.getMonth();
+  var bar=el("div",{class:"row",style:"margin-bottom:12px;justify-content:space-between"},
+    el("button",{class:"btn ghost sm",type:"button",onclick:function(){calRef=new Date(y,mo-1,1);render()}},"← anterior"),
+    el("h2",{style:"font:400 26px var(--serif);color:var(--wine)",text:MESES[mo]+" de "+y}),
+    el("button",{class:"btn ghost sm",type:"button",onclick:function(){calRef=new Date(y,mo+1,1);render()}},"próximo →"));
+  var g=el("div",{class:"cal"});
+  DOW.forEach(function(d){g.append(el("div",{class:"dh",text:d}))});
+  var first=new Date(y,mo,1).getDay(), days=new Date(y,mo+1,0).getDate(), t=todayIso();
+  for(var i=0;i<first;i++)g.append(el("div",{class:"cell off","aria-hidden":"true"}));
+  for(var d=1;d<=days;d++){(function(d){
+    var di=iso(new Date(y,mo,d));
+    var cell=el("div",{class:"cell"+(di===t?" today":""),
+      ondragover:function(e){e.preventDefault();cell.classList.add("over")},
+      ondragleave:function(){cell.classList.remove("over")},
+      ondrop:function(e){e.preventDefault();var id=e.dataTransfer.getData("text/plain");setField(id,"data",di);render()}},
+      el("small",{text:String(d)}));
+    S.ideas.filter(function(x){return x.data===di}).forEach(function(x){cell.append(chip(x))});
+    g.append(cell);
+  })(d)}
+  var semData=S.ideas.filter(function(i){return !i.data});
+  var wrap=el("div",{class:"chip-wrap"});
+  semData.forEach(function(x){wrap.append(chip(x))});
+  if(!semData.length)wrap.append(el("span",{class:"hook",text:"Todas as ideias já têm data."}));
+  var legend=el("div",{class:"row",style:"margin-top:10px"},STATUS.map(function(s){return el("span",{class:"pill s-"+s,text:s})}));
+  m.append(el("div",{class:"card"},bar,g,legend),
+    el("div",{class:"card",style:"margin-top:16px"},el("h3",{text:"sem data (arraste para o calendário)"}),wrap));
+}
+function chip(x){
+  var b=el("button",{type:"button",class:"chip s-"+x.status,draggable:"true",title:x.titulo+" · "+x.status+" (clique para avançar)",text:x.titulo,
+    ondragstart:function(e){e.dataTransfer.setData("text/plain",x.id)},
+    onclick:function(){setField(x.id,"status",STATUS[(STATUS.indexOf(x.status)+1)%STATUS.length]);render()}});
+  return b;
+}
+function setField(id,k,v){S.ideas.forEach(function(i){if(i.id===id)i[k]=v});save()}
+
+/* ---------- banco de ideias ---------- */
+function rBanco(m){
+  m.append(head(["banco ",el("em",{text:"de ideias"})],"Tudo o que você já pensou em postar, com status e data."));
+  var ti=el("input",{type:"text",id:"bn-t",placeholder:"Nova ideia de post"});
+  var fs=select("bn-f",FORMATS,"reels");
+  var ps=select("bn-p",[""].concat(S.pillars),"");ps.options[0].textContent="sem pilar";
+  var add=function(){
+    var t=ti.value.trim();if(!t)return toast("escreva o título da ideia");
+    S.ideas.unshift({id:uid(),titulo:t,formato:fs.value,pilar:ps.value,status:"ideia",data:""});save();render();
+  };
+  m.append(el("div",{class:"card",style:"margin-bottom:16px"},
+    el("div",{class:"grid g3",style:"gap:12px;align-items:end"},fieldKeep("título",ti),fieldKeep("formato",fs),fieldKeep("pilar",ps)),
+    el("button",{class:"btn",type:"button",onclick:add},"adicionar")));
+  var q=el("input",{type:"text",id:"bn-q",placeholder:"buscar",value:query,"aria-label":"Buscar ideias",oninput:function(){query=q.value;fillList()}});
+  var fl=select("bn-s",["","ideia","roteirizado","gravado","postado"],filterStatus,function(){filterStatus=fl.value;fillList()});
+  fl.options[0].textContent="todos os status";fl.setAttribute("aria-label","Filtrar por status");
+  var ul=el("ul",{class:"list"});
+  var fillList=function(){
+    ul.textContent="";
+    var rows=S.ideas.filter(function(i){
+      return (!query||(i.titulo+" "+(i.pilar||"")).toLowerCase().indexOf(query.toLowerCase())>=0)&&(!filterStatus||i.status===filterStatus);
+    });
+    rows.forEach(function(i){
+      var st=select("st-"+i.id,STATUS,i.status,function(){setField(i.id,"status",st.value);fillList()});st.style.width="auto";
+      var dt=el("input",{type:"date",id:"dt-"+i.id,value:i.data||"","aria-label":"Data",style:"width:auto",onchange:function(){setField(i.id,"data",dt.value)}});
+      ul.append(el("li",{},
+        el("div",{style:"min-width:0;flex:1 1 240px"},el("div",{text:i.titulo}),
+          el("div",{class:"row",style:"margin-top:4px"},el("span",{class:"pill",text:i.formato}),pillar(i),i.exemplo?el("span",{class:"pill",style:"background:var(--gold-soft)",text:"exemplo"}):null)),
+        el("div",{class:"row"},st,dt,
+          i.saida?el("button",{class:"btn ghost sm",type:"button",onclick:function(){out=i.saida;draft.text=i.titulo;draft.fmt=i.formato;draft.pilar=i.pilar||"";go("novo")}},"abrir"):null,
+          el("button",{class:"x",type:"button","aria-label":"Excluir "+i.titulo,onclick:function(){S.ideas=S.ideas.filter(function(x){return x.id!==i.id});save();fillList()}},"✕"))));
+    });
+    if(!rows.length)ul.append(el("li",{},el("span",{text:"Nenhuma ideia encontrada."})));
+  };
+  fillList();
+  m.append(el("div",{class:"card"},el("div",{class:"grid g2",style:"gap:12px;margin-bottom:12px"},q,fl),ul));
+}
+
+/* ---------- linha editorial ---------- */
+function rLinha(m){
+  m.append(head(["linha ",el("em",{text:"editorial"})],"Seus pilares, seu tom de voz e as regras que valem para todo post."));
+  var chips=el("div",{class:"chip-wrap"});
+  var draw=function(){
+    chips.textContent="";
+    S.pillars.forEach(function(p,i){
+      chips.append(el("span",{class:"pill",style:"font-size:14px;padding:5px 12px"},p+" ",
+        el("button",{class:"x",type:"button","aria-label":"Remover "+p,onclick:function(){S.pillars.splice(i,1);save();draw()}},"✕")));
+    });
+  };
+  draw();
+  var ni=el("input",{type:"text",id:"ln-p",placeholder:"Novo pilar"});
+  var addP=function(){var v=ni.value.trim();if(!v)return;S.pillars.push(v);save();ni.value="";draw()};
+  ni.addEventListener("keydown",function(e){if(e.key==="Enter")addP()});
+  var tone=el("textarea",{id:"ln-t",value:S.tone,style:"min-height:90px",oninput:function(){S.tone=tone.value;save()}});
+  var dis=el("textarea",{id:"ln-d",value:S.disclaimer,style:"min-height:80px",oninput:function(){S.disclaimer=dis.value;save()}});
+  var rules=["Me apresento sempre como estudante de Psicologia, nunca como psicóloga.","Não diagnostico, não indico tratamento e não prometo resultado terapêutico.","Cito o autor, a teoria ou a pesquisa que usei.","Em temas sensíveis uso linguagem cuidadosa e indico o CVV (188).","Incluo o aviso padrão na legenda."];
+  m.append(el("div",{class:"grid g2",style:"align-items:start"},
+    el("div",{class:"card"},el("h2",{text:"pilares de conteúdo"}),chips,
+      el("div",{class:"row",style:"margin-top:12px"},el("div",{style:"flex:1 1 160px"},ni),el("button",{class:"btn",type:"button",onclick:addP},"adicionar"))),
+    el("div",{class:"card"},el("h2",{text:"tom de voz"}),tone)),
+    el("div",{class:"grid g2",style:"margin-top:16px;align-items:start"},
+      el("div",{class:"card"},el("h2",{text:"aviso padrão da legenda"}),dis),
+      el("div",{class:"card"},el("h2",{text:"regras de conteúdo"}),el("ul",{class:"list rules",style:"gap:0"},rules.map(function(r){return el("li",{style:"border:0;border-bottom:1px dashed var(--line);border-radius:0;background:none;padding:8px 0"},r)})))));
+}
+
+/* ---------- arranque ---------- */
+buildNav();render();
+try{
+  if(window.claude&&window.claude.hot){
+    window.claude.hot.snapshot(function(){return {view:view,draft:{text:draft.text,fmt:draft.fmt,pilar:draft.pilar}}});
+    if(window.claude.hot.ready)window.claude.hot.ready(function(d){
+      if(d&&d.draft){draft.text=d.draft.text||"";draft.fmt=d.draft.fmt||"reels";draft.pilar=d.draft.pilar||""}
+      if(d&&d.view&&ICONS[d.view]){view=d.view;buildNav()}
+      render();
+    });
+  }
+}catch(e){}
+try{
+  if(window.claude&&window.claude.use){
+    window.claude.use("sample").then(function(s){if(s){sample=s;if(view==="pauta"||view==="novo")render()}}).catch(function(){});
+  }
+}catch(e){}
+})();
+</script>
+</body>
+</html>
