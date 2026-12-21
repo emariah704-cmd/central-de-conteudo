@@ -602,38 +602,16 @@ function upcomingSpecials(limit){
 var KEY="central-organizar.v1";
 var state=null;
 function seed(){
-  var t=todayISO(),mon=mondayOf(t);
-  function P(title,format,pilar,status,date,time,script,caption){
-    return{id:uid(),title:title,format:format,pilar:pilar,status:status,date:date,time:time||"",
-      script:script||"",caption:caption||"",notes:"",checklist:emptyChecklist(),createdAt:t,example:true}}
+  /* Começo zerado: nenhum post, ideia, data ou referência de
+     exemplo. Só a estrutura do app (linha editorial, quadros,
+     ganchos e legendas como modelos) entra pronta. */
   return{
     name:"Mariah",handle:"@psicooestudante",goal:3,
-    posts:[
-      P("Um mito sobre Psicologia que eu também acreditava","reels","Mitos de Psicologia","roteirizado",t,"18:00",
-        "Abertura: o mito em uma frase.\nMeio: o que aprendi na aula, com a fonte.\nFecho: pergunta para os comentários.",
-        "Eu também já acreditei nisso antes de entrar na faculdade.\n\nSou estudante de Psicologia (7º período) e compartilho o que vou aprendendo.\n\n"+AVISO_PADRAO),
-      P("Bastidores: meu caderno do 7º período","story","Dia a dia da graduação","gravado",t,"12:30",
-        "Foto do caderno + enquete: vocês também anotam tudo à mão?",""),
-      P("Saúde mental no cotidiano: pausas que cabem no dia","carrossel","Saúde mental no cotidiano","roteirizado",addDaysISO(t,2),"19:00",
-        "Primeiro slide: a pergunta.\nSlides: 3 pausas simples.\nÚltimo slide: aviso padrão + pergunta.",AVISO_PADRAO),
-      P("O que estou aprendendo no 7º período","reels","Dia a dia da graduação","ideia",addDaysISO(t,4),"18:30","",""),
-      P("Como organizo minhas leituras da faculdade","carrossel","Dia a dia da graduação","postado",mon,"19:00","",""),
-      P("Psicologia não é só divã: áreas que você talvez não conheça","reels","Mitos de Psicologia","postado",addDaysISO(t,-6),"18:00","","")
-    ],
-    ideas:[
-      {id:uid(),text:"Série: um autor por semana em 60 segundos — começar por quem estou estudando agora.",theme:"Resumos de autores",format:"reels",status:"nova",createdAt:addDaysISO(t,-1),example:true},
-      {id:uid(),text:"Carrossel respondendo dúvidas que recebo de quem quer cursar Psicologia.",theme:"Dia a dia da graduação",format:"carrossel",status:"nova",createdAt:addDaysISO(t,-2),example:true},
-      {id:uid(),text:"Story de bastidores em dia de aula: o caminho, a sala, o lanche.",theme:"Dia a dia da graduação",format:"story",status:"guardada",createdAt:addDaysISO(t,-4),example:true},
-      {id:uid(),text:"Mito x verdade sobre terapia, sempre citando a fonte do que eu afirmar.",theme:"Mitos de Psicologia",format:"carrossel",status:"nova",createdAt:addDaysISO(t,-5),example:true}
-    ],
-    customDates:[
-      {id:uid(),name:"Entrega de trabalho da faculdade",date:addDaysISO(t,9),
-       note:"Exemplo editável — troque pela sua data real.",example:true}
-    ],
-    refs:[
-      {id:uid(),title:"Colagem editorial natural",note:"Papel fosco e rasgado, etiquetas, recorte vintage, estrela explosão e selo postal. Pouco texto por slide.",link:"",img:"",example:true},
-      {id:uid(),title:"Mesa de estudos",note:"Prancheta, caderno aberto, post-it e washi tape como elementos de papelaria.",link:"",img:"",example:true}
-    ],
+    examplesCleared:true,
+    posts:[],
+    ideas:[],
+    customDates:[],
+    refs:[],
     review:{priorities:{},lightWeeks:{}},
     daily:{date:"",ids:[]},
     dailyHistory:{dismissed:[],saved:[],used:[],recent:[]},
@@ -644,12 +622,58 @@ function seed(){
       regras:[
         "Sempre me identificar como ESTUDANTE de Psicologia, nunca como psicóloga.",
         "Nunca diagnosticar, nunca indicar tratamento, nunca prometer resultado terapêutico.",
-        "Aviso padrão em toda legenda: “"+AVISO_PADRAO+"”",
+        "Aviso padrão em toda legenda: \u201c"+AVISO_PADRAO+"\u201d",
         "Em temas sensíveis (suicídio, automutilação, transtornos), indicar o CVV 188 e seguir boas práticas de comunicação.",
         "Citar a fonte quando usar autor, teoria ou pesquisa."
       ].join("\n")
     }
   };
+}
+/* Migração única do começo zerado: quem já abriu o app tem os
+   exemplos antigos salvos no aparelho. Remove só os itens com a
+   marca de exemplo (editar um item apaga a marca, então o que ela
+   criou ou editou fica). Quadros, ganchos e legendas são modelos
+   da estrutura: perdem a marca de exemplo e continuam, vazios.
+   Depois disso, exemplos nunca são semeados de novo. */
+function migrateZeroStart(st){
+  if(!st||typeof st!=="object"||st.examplesCleared)return st;
+  var removedPosts={},removedRefs={};
+  ["posts","ideas","customDates","refs","sciRefs"].forEach(function(k){
+    if(!Array.isArray(st[k]))return;
+    st[k]=st[k].filter(function(x){
+      if(x&&x.example){
+        if(k==="posts")removedPosts[x.id]=true;
+        if(k==="sciRefs")removedRefs[x.id]=true;
+        return false;
+      }
+      return true;
+    });
+  });
+  ["quadros","hooks","captionTemplates"].forEach(function(k){
+    (st[k]||[]).forEach(function(x){
+      if(x&&x.example){delete x.example;x.model=true}});
+  });
+  var postIds={};
+  (st.posts||[]).forEach(function(x){postIds[x.id]=true});
+  if(Array.isArray(st.metrics))
+    st.metrics=st.metrics.filter(function(m){return m&&postIds[m.postId]});
+  (st.sessions||[]).forEach(function(x){
+    if(Array.isArray(x.postIds))x.postIds=x.postIds.filter(function(id){return postIds[id]});
+    if(Array.isArray(x.doneIds))x.doneIds=x.doneIds.filter(function(id){return postIds[id]});
+  });
+  ["storiesPlan","rights","corrections"].forEach(function(k){
+    (st[k]||[]).forEach(function(x){
+      if(x&&x.postId&&removedPosts[x.postId])x.postId="";
+      if(x&&x.refId&&removedRefs[x.refId])x.refId="";
+    });
+  });
+  (st.posts||[]).forEach(function(x){
+    if(x.derivedFrom&&removedPosts[x.derivedFrom]){x.derivedFrom="";x.derivedKind=""}
+    if(Array.isArray(x.refIds))
+      x.refIds=x.refIds.filter(function(id){return !removedRefs[id]});
+  });
+  st.examplesCleared=true;
+  return st;
 }
 function sanitizeState(st){
   if(!st||typeof st!=="object")return st;
@@ -715,7 +739,7 @@ function prioritiesFor(weekMonday){ensureReviewState();
   if(!state.review.priorities[weekMonday])
     state.review.priorities[weekMonday]=[{text:"",done:false},{text:"",done:false},{text:"",done:false}];
   return state.review.priorities[weekMonday]}
-state=load();ensureDailyState();ensureReviewState();ensureExtraState();save();
+state=load();migrateZeroStart(state);ensureDailyState();ensureReviewState();ensureExtraState();save();
 
 /* ================= ui state ================= */
 var ui={screen:"inicio",pautaTab:"ideias",dailyFilter:"tudo",calMode:"mes",calCursor:todayISO().slice(0,7)+"-01",
@@ -1711,10 +1735,9 @@ function screenBackup(){
     +'<p style="margin:8px 0 14px">Escolha um arquivo de backup baixado daqui. Ele substitui os dados atuais.</p>'
     +'<label class="btn ghost" style="cursor:pointer">Escolher arquivo'
     +'<input type="file" id="import-file" accept="application/json,.json" class="hidden"></label></div>'
-    +'<div class="card"><h3>Exemplos e <em>recomeço</em></h3>'
-    +'<p style="margin:8px 0 14px">O Psyche começou com exemplos de Psicologia geral, editáveis e apagáveis.</p>'
-    +'<div class="row"><button class="btn soft" data-action="del-examples">Apagar só os exemplos</button>'
-    +'<button class="btn danger" data-action="wipe-all">Apagar tudo e recomeçar</button></div></div>';
+    +'<div class="card"><h3>Recomeço <em>do zero</em></h3>'
+    +'<p style="margin:8px 0 14px">O Psyche começa zerado, sem posts nem ideias de exemplo. Apagar tudo volta para esse zero — só ficam a estrutura e os modelos.</p>'
+    +'<div class="row"><button class="btn danger" data-action="wipe-all">Apagar tudo e recomeçar</button></div></div>';
 }
 
 /* ================= Mais ================= */
@@ -2404,17 +2427,16 @@ document.addEventListener("click",function(ev){
     state.customDates=state.customDates.filter(function(c){return !c.example});
     state.refs=state.refs.filter(function(r){return !r.example});
     ensureExtraState();
-    ["quadros","sciRefs","hooks","captionTemplates"].forEach(function(k){
-      state[k]=state[k].filter(function(x){return !x.example})});
+    state.sciRefs=state.sciRefs.filter(function(x){return !x.example});
     save();closeSheet();render();toast("Exemplos apagados.",true);
   }
   else if(a==="wipe-all"){
-    confirmSheet("Apagar <em>tudo</em>","Apagar todos os dados e voltar aos exemplos iniciais? Se quiser guardar, baixe um backup antes.",
+    confirmSheet("Apagar <em>tudo</em>","Apagar todos os dados e voltar ao zero, sem nenhum exemplo? Se quiser guardar, baixe um backup antes.",
       "Apagar tudo","wipe-confirm");
   }
   else if(a==="wipe-confirm"){
     snapshot();state=seed();ensureDailyState();ensureReviewState();ensureExtraState();save();closeSheet();go("inicio");
-    toast("Recomeçamos do zero, com os exemplos.",true);
+    toast("Recomeçamos do zero, zerado mesmo.",true);
   }
 });
 
@@ -2462,6 +2484,7 @@ function bindDynamic(){
         if(!state.name)state.name="Mariah";
         if(!state.handle)state.handle="@psicooestudante";
         if(!state.goal)state.goal=3;
+        migrateZeroStart(state);
         ensureDailyState();sanitizeState(state);ensureReviewState();ensureExtraState();
         save();render();toast("Backup importado ✦",true);
       }catch(e){toast("Esse arquivo não parece um backup do Psyche.")}
@@ -2531,15 +2554,14 @@ function ensureExtraState(){
   if(!state||typeof state!=="object")return;
   var t=todayISO();
   if(!Array.isArray(state.quadros))state.quadros=[
-    {id:uid(),name:"Psicologia na faculdade",desc:"Bastidores e aprendizados da graduação, um episódio por vez.",color:"#722f3d",symbol:"✦",frequency:"1x por semana",status:"ativo",example:true,createdAt:t},
-    {id:uid(),name:"Mitos da Psicologia",desc:"Um mito por episódio, desmontado com calma e fonte citada.",color:"#c2704e",symbol:"•",frequency:"1x por semana",status:"ativo",example:true,createdAt:t},
-    {id:uid(),name:"Conhecendo autores",desc:"Um autor ou autora por episódio, em linguagem simples.",color:"#5f7355",symbol:"—",frequency:"quinzenal",status:"ativo",example:true,createdAt:t},
-    {id:uid(),name:"Psicologia no cotidiano",desc:"Saúde mental nas situações comuns do dia a dia.",color:"#c97b92",symbol:"✦",frequency:"1x por semana",status:"ativo",example:true,createdAt:t},
-    {id:uid(),name:"Diário de uma estudante",desc:"Relatos honestos da rotina no 7º período.",color:"#b08a6a",symbol:"•",frequency:"quando der",status:"ativo",example:true,createdAt:t},
-    {id:uid(),name:"Conceitos em 1 minuto",desc:"Um conceito explicado rapidinho, sem decoreba.",color:"#722f3d",symbol:"—",frequency:"2x por semana",status:"ativo",example:true,createdAt:t}];
+    {id:uid(),name:"Psicologia na faculdade",desc:"Bastidores e aprendizados da graduação, um episódio por vez.",color:"#722f3d",symbol:"✦",frequency:"1x por semana",status:"ativo",model:true,createdAt:t},
+    {id:uid(),name:"Mitos da Psicologia",desc:"Um mito por episódio, desmontado com calma e fonte citada.",color:"#c2704e",symbol:"•",frequency:"1x por semana",status:"ativo",model:true,createdAt:t},
+    {id:uid(),name:"Conhecendo autores",desc:"Um autor ou autora por episódio, em linguagem simples.",color:"#5f7355",symbol:"—",frequency:"quinzenal",status:"ativo",model:true,createdAt:t},
+    {id:uid(),name:"Psicologia no cotidiano",desc:"Saúde mental nas situações comuns do dia a dia.",color:"#c97b92",symbol:"✦",frequency:"1x por semana",status:"ativo",model:true,createdAt:t},
+    {id:uid(),name:"Diário de uma estudante",desc:"Relatos honestos da rotina no 7º período.",color:"#b08a6a",symbol:"•",frequency:"quando der",status:"ativo",model:true,createdAt:t},
+    {id:uid(),name:"Conceitos em 1 minuto",desc:"Um conceito explicado rapidinho, sem decoreba.",color:"#722f3d",symbol:"—",frequency:"2x por semana",status:"ativo",model:true,createdAt:t}];
   if(!Array.isArray(state.metrics))state.metrics=[];
-  if(!Array.isArray(state.sciRefs))state.sciRefs=[
-    {id:uid(),title:"Exemplo para preencher — apague ou edite",author:"Sobrenome, Nome",year:"",type:"artigo",link:"",excerpt:"Cole aqui o trecho importante que você quer lembrar.",bib:"SOBRENOME, Nome. Título do artigo. Revista, ano. (modelo para você preencher)",tags:"",example:true,createdAt:t}];
+  if(!Array.isArray(state.sciRefs))state.sciRefs=[];
   if(!Array.isArray(state.corrections))state.corrections=[];
   if(!Array.isArray(state.escuta))state.escuta=[];
   if(!Array.isArray(state.sessions))state.sessions=[];
@@ -2547,17 +2569,17 @@ function ensureExtraState(){
   if(!Array.isArray(state.rights))state.rights=[];
   if(!Array.isArray(state.research))state.research=[];
   if(!Array.isArray(state.hooks))state.hooks=[
-    {id:uid(),text:"Confesso: eu também acreditava nisso antes de entrar na faculdade.",category:"abertura",pilar:"Mitos de Psicologia",example:true,createdAt:t},
-    {id:uid(),text:"Você já se pegou pensando nisso no meio do dia?",category:"pergunta",pilar:"Saúde mental no cotidiano",example:true,createdAt:t},
-    {id:uid(),text:"O que ninguém te conta sobre estudar Psicologia",category:"titulo",pilar:"Dia a dia da graduação",example:true,createdAt:t},
-    {id:uid(),text:"Me conta nos comentários: isso já aconteceu com você?",category:"interacao",pilar:"",example:true,createdAt:t}];
+    {id:uid(),text:"Confesso: eu também acreditava nisso antes de entrar na faculdade.",category:"abertura",pilar:"Mitos de Psicologia",model:true,createdAt:t},
+    {id:uid(),text:"Você já se pegou pensando nisso no meio do dia?",category:"pergunta",pilar:"Saúde mental no cotidiano",model:true,createdAt:t},
+    {id:uid(),text:"O que ninguém te conta sobre estudar Psicologia",category:"titulo",pilar:"Dia a dia da graduação",model:true,createdAt:t},
+    {id:uid(),text:"Me conta nos comentários: isso já aconteceu com você?",category:"interacao",pilar:"",model:true,createdAt:t}];
   if(!Array.isArray(state.inspirations))state.inspirations=[];
   if(!Array.isArray(state.captionTemplates))state.captionTemplates=[
-    {id:uid(),title:"Aviso de estudante",category:"aviso",text:"Sou estudante de Psicologia (7º período) e compartilho o que vou aprendendo. "+AVISO_PADRAO,example:true},
-    {id:uid(),title:"Créditos de referência",category:"creditos",text:"Fonte consultada: [autor, título, ano]. Resumo feito por uma estudante, com carinho e responsabilidade.",example:true},
-    {id:uid(),title:"Chamada para comentários",category:"comentarios",text:"E você, já pensou nisso? Me conta nos comentários — adoro ler vocês. ✦",example:true},
-    {id:uid(),title:"Encerramento acolhedor",category:"encerramento",text:"Se esse conteúdo fez sentido para você, salva para reler depois e compartilha com quem pode precisar. "+AVISO_PADRAO,example:true},
-    {id:uid(),title:"Hashtags — saúde mental no cotidiano",category:"hashtags",text:"#psicologia #saudemental #estudantedepsicologia #vidareal #autocuidado",example:true}];
+    {id:uid(),title:"Aviso de estudante",category:"aviso",text:"Sou estudante de Psicologia (7º período) e compartilho o que vou aprendendo. "+AVISO_PADRAO,model:true},
+    {id:uid(),title:"Créditos de referência",category:"creditos",text:"Fonte consultada: [autor, título, ano]. Resumo feito por uma estudante, com carinho e responsabilidade.",model:true},
+    {id:uid(),title:"Chamada para comentários",category:"comentarios",text:"E você, já pensou nisso? Me conta nos comentários — adoro ler vocês. ✦",model:true},
+    {id:uid(),title:"Encerramento acolhedor",category:"encerramento",text:"Se esse conteúdo fez sentido para você, salva para reler depois e compartilha com quem pode precisar. "+AVISO_PADRAO,model:true},
+    {id:uid(),title:"Hashtags — saúde mental no cotidiano",category:"hashtags",text:"#psicologia #saudemental #estudantedepsicologia #vidareal #autocuidado",model:true}];
   if(!Array.isArray(state.learnings))state.learnings=[];
   if(!Array.isArray(state.periods))state.periods=[];
   ["quadros","metrics","sciRefs","corrections","escuta","sessions","storiesPlan","rights","research","hooks","inspirations","captionTemplates","learnings","periods"].forEach(function(k){
@@ -2931,7 +2953,7 @@ function screenQuadros(){
       +'<span class="chip">'+s.publicados.length+(s.publicados.length===1?" publicado":" publicados")+"</span>"
       +'<span class="chip">'+s.planejados.length+(s.planejados.length===1?" planejado":" planejados")+"</span>"
       +(s.ideias?'<span class="chip">'+s.ideias+" ideias</span>":"")
-      +(q.example?'<span class="chip">exemplo</span>':"")+"</div>"
+      +(q.model?'<span class="chip">modelo</span>':"")+"</div>"
       +'<p class="small muted" style="font-weight:800;margin-top:9px">Desempenho geral: '
       +(s.reach?fmtNum(s.reach)+" de alcance somado · "+fmtNum(s.saves)+" salvamentos"
         :"sem métricas registradas ainda")+" · próximo episódio: nº "+nextEpisode(q.id)+"</p>"
@@ -3427,7 +3449,7 @@ function ganchosHTML(){
     return '<article class="post-card"><div class="idea-bubble" style="font-style:italic">“'+esc(h.text)+'”</div>'
       +'<div class="row tight" style="margin-top:12px"><span class="chip">'+GANCHO_CATS[h.category]+"</span>"
       +(h.pilar?'<span class="chip">'+esc(h.pilar)+"</span>":"")
-      +(h.example?'<span class="chip">exemplo</span>':"")+"</div>"
+      +(h.model?'<span class="chip">modelo</span>':"")+"</div>"
       +'<div class="row actions"><button class="btn small-btn soft" data-action="hook-copy" data-id="'+h.id+'">Copiar</button>'
       +'<button class="btn small-btn" data-action="hook-use-post" data-id="'+h.id+'">Usar num post</button>'
       +'<button class="btn small-btn ghost" data-action="hook-use-idea" data-id="'+h.id+'">Virar ideia</button>'
@@ -3494,7 +3516,7 @@ function captionBankSection(){
     +'<div class="spacer"></div><button class="btn" data-action="template-new">'+ico("plus",19)+" Novo modelo</button></div>";
   if(state.captionTemplates.length)html+=state.captionTemplates.map(function(t){
     return '<article class="post-card"><div class="row tight"><span class="chip">'+LEGENDA_CATS[t.category]+"</span>"
-      +(t.example?'<span class="chip">exemplo</span>':"")+"</div>"
+      +(t.model?'<span class="chip">modelo</span>':"")+"</div>"
       +'<div class="title" style="margin-top:9px">'+esc(t.title)+"</div>"
       +'<p style="margin-top:6px;white-space:pre-wrap">'+esc(t.text)+"</p>"
       +'<div class="row actions"><button class="btn small-btn soft" data-action="template-copy" data-id="'+t.id+'">Copiar</button>'
@@ -3848,7 +3870,7 @@ document.addEventListener("click",function(ev){
     var qd={name:qname,desc:val("#qf-desc"),color:val("#qf-color"),symbol:val("#qf-symbol"),
       frequency:val("#qf-frequency"),status:val("#qf-status")};
     if(editingQuadroId){var qq=quadroById(editingQuadroId);
-      Object.keys(qd).forEach(function(k){qq[k]=qd[k]});delete qq.example}
+      Object.keys(qd).forEach(function(k){qq[k]=qd[k]});delete qq.model}
     else{qd.id=uid();qd.createdAt=todayISO();state.quadros.push(qd)}
     save();closeSheet();render();toast("Quadro salvo ✦");
   }
@@ -4052,7 +4074,7 @@ document.addEventListener("click",function(ev){
     var htext=val("#hk-text");if(!htext){toast("Escreva o gancho.");return}
     var hd={text:htext,category:val("#hk-category"),pilar:val("#hk-pilar")};
     if(editingHookId){var hh=byId(state.hooks,editingHookId);
-      Object.keys(hd).forEach(function(k){hh[k]=hd[k]});delete hh.example}
+      Object.keys(hd).forEach(function(k){hh[k]=hd[k]});delete hh.model}
     else{hd.id=uid();hd.createdAt=todayISO();state.hooks.unshift(hd)}
     save();closeSheet();render();toast("Gancho guardado ✦");
   }
@@ -4090,7 +4112,7 @@ document.addEventListener("click",function(ev){
     if(!ttitle||!ttext){toast("Preencha nome e texto do modelo.");return}
     var td={title:ttitle,category:val("#tp-category"),text:ttext};
     if(editingTemplateId){var tt=byId(state.captionTemplates,editingTemplateId);
-      Object.keys(td).forEach(function(k){tt[k]=td[k]});delete tt.example}
+      Object.keys(td).forEach(function(k){tt[k]=td[k]});delete tt.model}
     else{td.id=uid();state.captionTemplates.unshift(td)}
     save();closeSheet();render();toast("Modelo salvo ✦");
   }
